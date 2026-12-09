@@ -78,12 +78,14 @@ mod tests {
 
     #[test]
     fn fills_levels_as_estimated() {
-        let mut ex = Extraction::default();
-        ex.levels = vec![
-            LevelObs { support: true, y: 0.5, price: None, touches: 2, provenance: Provenance::Unknown },
-            LevelObs { support: false, y: 0.2, price: Some(190.0), touches: 1, provenance: Provenance::Visible },
-        ];
-        ex.swings = vec![Swing { high: true, x: 0.3, y: 0.9, price: None }];
+        let mut ex = Extraction {
+            levels: vec![
+                LevelObs { support: true, y: 0.5, price: None, touches: 2, provenance: Provenance::Unknown },
+                LevelObs { support: false, y: 0.2, price: Some(190.0), touches: 1, provenance: Provenance::Visible },
+            ],
+            swings: vec![Swing { high: true, x: 0.3, y: 0.9, price: None }],
+            ..Default::default()
+        };
         let m = fit(&[l(0.1, 200.0), l(0.9, 100.0)], None).unwrap();
         fill_prices(&mut ex, &m);
         assert!((ex.levels[0].price.unwrap() - 150.0).abs() < 1e-9);

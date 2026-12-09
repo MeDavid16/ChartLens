@@ -96,8 +96,7 @@ mod tests {
     #[test]
     fn save_load_roundtrip_without_secrets() {
         let dir = tempfile::tempdir().unwrap();
-        let mut s = Settings::default();
-        s.local_only = true;
+        let s = Settings { local_only: true, ..Default::default() };
         save_settings(dir.path(), &s).unwrap();
         assert_eq!(load_settings(dir.path()), s);
         let raw = std::fs::read_to_string(dir.path().join("settings.json")).unwrap();
