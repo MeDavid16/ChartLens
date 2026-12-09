@@ -7,3 +7,5 @@ pub mod scoring;
 pub mod disclaimer;
 pub mod narrative;
 pub mod report;
+pub mod ai;
+pub mod redact;
