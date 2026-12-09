@@ -1,0 +1,27 @@
+[package]
+name = "chartlens-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "ChartLens AI"
+
+[lib]
+name = "chartlens_app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+chartlens-core = { path = "../crates/core" }
+tauri = { version = "2", features = [] }
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-clipboard-manager = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+xcap = "0.9"
+keyring = { version = "3", features = ["apple-native", "windows-native", "linux-native"] }
+base64 = "0.22"
+tokio = { version = "1", features = ["time"] }
+chrono = "0.4"
