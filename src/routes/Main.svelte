@@ -134,7 +134,7 @@
   .app { display: flex; flex-direction: column; height: 100vh; }
   .bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--rule); background: var(--panel); }
   .group { display: flex; gap: 6px; align-items: center; } .end { margin-left: auto; }
-  .ticker { width: 140px; text-transform: uppercase; }
+  .ticker { width: 150px; text-transform: uppercase; } .ticker::placeholder { text-transform: none; }
   .progress, .alert { margin: 8px 14px 0; padding: 8px 12px; border-radius: var(--radius-s); display: flex; gap: 10px; align-items: center; }
   .progress { background: var(--panel-2); }
   .alert { background: var(--bear-bg); border: 1px solid var(--bear); }

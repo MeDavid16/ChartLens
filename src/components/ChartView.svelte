@@ -88,7 +88,7 @@
   .ptag { position: absolute; transform: translateY(-100%); font-size: 11px; padding: 0 4px; background: color-mix(in srgb, var(--panel) 80%, transparent); border-radius: 3px; }
   .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 13px; }
   .seg { display: inline-flex; } .seg button { border-radius: 0; } .seg button:first-child { border-radius: 4px 0 0 4px; } .seg button:last-child { border-radius: 0 4px 4px 0; }
-  .seg button.on { background: var(--signal); color: #0b1424; border-color: var(--signal); }
+  .seg button.on { background: var(--signal); color: var(--on-signal); border-color: var(--signal); }
   .legend { font-size: 12px; }
   .empty { flex: 1; display: grid; place-content: center; text-align: center; border: 1px dashed var(--rule); border-radius: var(--radius-m); padding: 40px; }
   .big { font-size: 18px; font-weight: 600; margin: 0 0 4px; }

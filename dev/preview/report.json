@@ -1,0 +1,386 @@
+{
+  "id": "e56ac848-973f-4179-8110-b82d0aff6d6c",
+  "created_at": "2026-12-09T12:52:19.967145334-08:00",
+  "mode": "professional",
+  "provider": "Ollama (this computer)",
+  "ticker": {
+    "value": "NVDA",
+    "provenance": "visible",
+    "evidence": "Symbol at top left"
+  },
+  "timeframe": {
+    "value": "1D",
+    "provenance": "visible",
+    "evidence": "Interval button"
+  },
+  "price_shown": {
+    "value": 176.4,
+    "provenance": "visible",
+    "evidence": "Last price tag"
+  },
+  "last_price_estimate": 175.0,
+  "score": {
+    "score": 77,
+    "classification": "bullish",
+    "categories": [
+      {
+        "category": "trend",
+        "subscore": 92.5,
+        "support": 1.0,
+        "evidence": [
+          {
+            "text": "2 higher highs and 2 higher lows",
+            "bias": "bullish",
+            "provenance": "estimated"
+          },
+          {
+            "text": "Uptrend with strong strength",
+            "bias": "bullish",
+            "provenance": "estimated"
+          }
+        ]
+      },
+      {
+        "category": "momentum",
+        "subscore": 78.0,
+        "support": 1.0,
+        "evidence": [
+          {
+            "text": "RSI 62.0",
+            "bias": "bullish",
+            "provenance": "visible"
+          },
+          {
+            "text": "Momentum accelerating with the trend",
+            "bias": "bullish",
+            "provenance": "estimated"
+          }
+        ]
+      },
+      {
+        "category": "volume",
+        "subscore": 70.0,
+        "support": 0.8,
+        "evidence": [
+          {
+            "text": "Volume confirms the price move",
+            "bias": "bullish",
+            "provenance": "estimated"
+          }
+        ]
+      },
+      {
+        "category": "support_resistance",
+        "subscore": 40.0,
+        "support": 0.6,
+        "evidence": [
+          {
+            "text": "Price is pressing into resistance near 181.25",
+            "bias": "bearish",
+            "provenance": "estimated"
+          }
+        ]
+      },
+      {
+        "category": "ma_alignment",
+        "subscore": 90.0,
+        "support": 0.8,
+        "evidence": [
+          {
+            "text": "Moving averages stacked bullishly",
+            "bias": "bullish",
+            "provenance": "estimated"
+          },
+          {
+            "text": "Price above the 20/50-period averages",
+            "bias": "bullish",
+            "provenance": "estimated"
+          }
+        ]
+      },
+      {
+        "category": "chart_patterns",
+        "subscore": 90.0,
+        "support": 0.7,
+        "evidence": [
+          {
+            "text": "Possible Bull flag (chart pattern, clarity 70%)",
+            "bias": "bullish",
+            "provenance": "estimated"
+          }
+        ]
+      },
+      {
+        "category": "candles",
+        "subscore": 50.0,
+        "support": 0.0,
+        "evidence": []
+      }
+    ],
+    "supported_weight": 0.95
+  },
+  "confidence": {
+    "value": 85,
+    "level": "high",
+    "reasons": [
+      "Indicators disagree with each other"
+    ]
+  },
+  "primary_trend": "Uptrend (daily chart: short- to intermediate-term)",
+  "momentum": "Bullish: RSI 62.0; Momentum accelerating with the trend",
+  "volume": "Bullish: Volume confirms the price move",
+  "patterns": [
+    {
+      "name": "Bull flag",
+      "bias": "bullish",
+      "clarity": 0.7,
+      "bbox": {
+        "x": 0.62,
+        "y": 0.24,
+        "w": 0.18,
+        "h": 0.16
+      }
+    }
+  ],
+  "bullish": [
+    {
+      "text": "2 higher highs and 2 higher lows",
+      "bias": "bullish",
+      "provenance": "estimated"
+    },
+    {
+      "text": "Uptrend with strong strength",
+      "bias": "bullish",
+      "provenance": "estimated"
+    },
+    {
+      "text": "RSI 62.0",
+      "bias": "bullish",
+      "provenance": "visible"
+    },
+    {
+      "text": "Momentum accelerating with the trend",
+      "bias": "bullish",
+      "provenance": "estimated"
+    },
+    {
+      "text": "Volume confirms the price move",
+      "bias": "bullish",
+      "provenance": "estimated"
+    },
+    {
+      "text": "Moving averages stacked bullishly",
+      "bias": "bullish",
+      "provenance": "estimated"
+    },
+    {
+      "text": "Price above the 20/50-period averages",
+      "bias": "bullish",
+      "provenance": "estimated"
+    },
+    {
+      "text": "Possible Bull flag (chart pattern, clarity 70%)",
+      "bias": "bullish",
+      "provenance": "estimated"
+    }
+  ],
+  "bearish": [
+    {
+      "text": "Price is pressing into resistance near 181.25",
+      "bias": "bearish",
+      "provenance": "estimated"
+    }
+  ],
+  "conflicts": [],
+  "levels": [
+    {
+      "kind": "Resistance",
+      "price": 181.25,
+      "y": 0.25,
+      "provenance": "estimated",
+      "touches": 2
+    },
+    {
+      "kind": "Support",
+      "price": 137.5,
+      "y": 0.6,
+      "provenance": "estimated",
+      "touches": 3
+    }
+  ],
+  "breakout_above": 181.25,
+  "breakdown_below": 137.5,
+  "invalidation": [
+    "A decisive close below support at 137.50",
+    "A lower low that breaks the higher-low sequence"
+  ],
+  "limitations": [
+    "Screenshot shows a historical period; it is not a live quote.",
+    "Indicators were read from the screenshot, not calculated from market data.",
+    "Candlestick patterns: not enough visible evidence.",
+    "Indicators disagree with each other"
+  ],
+  "summary": "Bullish (score 77, high confidence). Uptrend (daily chart: short- to intermediate-term). Main bullish signal: 2 higher highs and 2 higher lows. Main bearish signal: price is pressing into resistance near 181.25.",
+  "scenarios": {
+    "bull": "Price holds above support at 137.50 and pushes through resistance at 181.25, with rising volume and momentum confirming.",
+    "base": "Price continues to respect the current support and resistance levels while the existing structure stays intact.",
+    "bear": "Price loses support at 137.50 and fails to reclaim it, with momentum turning lower."
+  },
+  "summary_by_ai": false,
+  "integrity_notes": [],
+  "disclaimer": "ChartLens AI is an educational and informational financial analysis tool. It is not a financial advisor, investment adviser, broker, or fiduciary. Its analyses are generated using artificial intelligence, technical indicators, market data, and third-party information, which may be incomplete, delayed, inaccurate, or incorrectly interpreted. Nothing provided by this application constitutes personalized investment advice, a recommendation to buy or sell securities, or a guarantee of future performance. Technical analysis scores represent analytical assessments, not probabilities of investment success. Investing involves risk, including the potential loss of principal. Users are responsible for independently verifying information and making their own investment decisions.",
+  "extraction": {
+    "ticker": {
+      "value": "NVDA",
+      "provenance": "visible",
+      "evidence": "Symbol at top left"
+    },
+    "price_shown": {
+      "value": 176.4,
+      "provenance": "visible",
+      "evidence": "Last price tag"
+    },
+    "timeframe": {
+      "value": "1D",
+      "provenance": "visible",
+      "evidence": "Interval button"
+    },
+    "date_range": null,
+    "chart_type": "candlestick",
+    "log_scale": false,
+    "axis_labels": [
+      {
+        "value": 200.0,
+        "y": 0.1
+      },
+      {
+        "value": 150.0,
+        "y": 0.5
+      },
+      {
+        "value": 100.0,
+        "y": 0.9
+      }
+    ],
+    "indicators": [
+      {
+        "name": "RSI",
+        "params": "14",
+        "value": 62.0,
+        "state": null,
+        "provenance": "visible"
+      }
+    ],
+    "candles_visible": 120,
+    "last_price_y": 0.3,
+    "swings": [
+      {
+        "high": false,
+        "x": 0.1,
+        "y": 0.8,
+        "price": 112.50000000000001
+      },
+      {
+        "high": true,
+        "x": 0.2,
+        "y": 0.5,
+        "price": 150.0
+      },
+      {
+        "high": false,
+        "x": 0.3,
+        "y": 0.7,
+        "price": 125.00000000000003
+      },
+      {
+        "high": true,
+        "x": 0.4,
+        "y": 0.4,
+        "price": 162.5
+      },
+      {
+        "high": false,
+        "x": 0.5,
+        "y": 0.6,
+        "price": 137.5
+      },
+      {
+        "high": true,
+        "x": 0.6,
+        "y": 0.3,
+        "price": 175.0
+      }
+    ],
+    "trend": [
+      "up",
+      0.7
+    ],
+    "consolidation": [
+      {
+        "x": 0.62,
+        "y": 0.26,
+        "w": 0.16,
+        "h": 0.12
+      }
+    ],
+    "gaps": [],
+    "levels": [
+      {
+        "support": true,
+        "y": 0.6,
+        "price": 137.5,
+        "touches": 3,
+        "provenance": "estimated"
+      },
+      {
+        "support": false,
+        "y": 0.25,
+        "price": 181.25,
+        "touches": 2,
+        "provenance": "estimated"
+      }
+    ],
+    "trendlines": [
+      {
+        "x1": 0.1,
+        "y1": 0.82,
+        "x2": 0.9,
+        "y2": 0.42,
+        "label": "rising support"
+      }
+    ],
+    "chart_patterns": [
+      {
+        "name": "Bull flag",
+        "bias": "bullish",
+        "clarity": 0.7,
+        "bbox": {
+          "x": 0.62,
+          "y": 0.24,
+          "w": 0.18,
+          "h": 0.16
+        }
+      }
+    ],
+    "candle_patterns": [],
+    "volume": {
+      "visible": true,
+      "trend": "up",
+      "confirms_price": true,
+      "recent_spike": false
+    },
+    "momentum": {
+      "accelerating": true,
+      "divergence": null
+    },
+    "ma": {
+      "stacked": "bullish",
+      "price_above": [
+        20,
+        50
+      ],
+      "price_below": []
+    },
+    "notes": []
+  }
+}

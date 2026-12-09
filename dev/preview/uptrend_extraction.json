@@ -1,0 +1,19 @@
+{
+  "ticker": {"value": "NVDA", "provenance": "visible", "evidence": "Symbol at top left"},
+  "price_shown": {"value": 176.40, "provenance": "visible", "evidence": "Last price tag"},
+  "timeframe": {"value": "1D", "provenance": "visible", "evidence": "Interval button"},
+  "chart_type": "candlestick", "log_scale": false,
+  "axis_labels": [{"value": 200, "y": 0.1}, {"value": 150, "y": 0.5}, {"value": 100, "y": 0.9}],
+  "indicators": [{"name": "RSI", "params": "14", "value": 62.0, "provenance": "visible"}],
+  "candles_visible": 120, "last_price_y": 0.3,
+  "swings": [{"high": false, "x": 0.1, "y": 0.8}, {"high": true, "x": 0.2, "y": 0.5}, {"high": false, "x": 0.3, "y": 0.7},
+             {"high": true, "x": 0.4, "y": 0.4}, {"high": false, "x": 0.5, "y": 0.6}, {"high": true, "x": 0.6, "y": 0.3}],
+  "trend": ["up", 0.7],
+  "consolidation": [{"x": 0.62, "y": 0.26, "w": 0.16, "h": 0.12}],
+  "levels": [{"support": true, "y": 0.6, "touches": 3}, {"support": false, "y": 0.25, "touches": 2}],
+  "trendlines": [{"x1": 0.1, "y1": 0.82, "x2": 0.9, "y2": 0.42, "label": "rising support"}],
+  "chart_patterns": [{"name": "Bull flag", "bias": "bullish", "clarity": 0.7, "bbox": {"x": 0.62, "y": 0.24, "w": 0.18, "h": 0.16}}],
+  "volume": {"visible": true, "trend": "up", "confirms_price": true, "recent_spike": false},
+  "momentum": {"accelerating": true},
+  "ma": {"stacked": "bullish", "price_above": [20, 50], "price_below": []}
+}
