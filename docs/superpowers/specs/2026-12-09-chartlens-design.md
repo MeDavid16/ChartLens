@@ -50,7 +50,10 @@ Store listing, onboarding polish for strangers) are out of scope now.
   - SEC EDGAR: free, no key, requires a descriptive User-Agent.
   - Alpha Vantage free: 25 req/day — optional fallback only.
 - Free quotes are delayed; the UI must say so.
-- Vision AI costs money per call (David's own keys). Daily spend cap enforced locally.
+- **No daily cost by default.** AI runs on David's own GPUs first; paid AI only when he turns it on.
+  Daily spend cap defaults to **$0** (paid providers refused until he raises it).
+- David's machines: desktop RTX 5090 (32 GB VRAM), laptop RTX 4080 mobile (12 GB),
+  Mac mini M4 (16 GB unified), and laptops with no GPU.
 
 ## 4. Approaches considered
 
@@ -70,8 +73,9 @@ Store listing, onboarding polish for strangers) are out of scope now.
                │ Tauri commands / events (typed)
 ┌──────────────▼──────── Rust core ─────────────────────────────┐
 │ capture/     xcap multi-monitor grab, crop, DPI mapping        │
-│ ai/          Provider trait: Anthropic, OpenAI-compatible      │
-│              (OpenAI, LM Studio, Ollama), Gemini               │
+│ ai/          Provider trait + fallback chain:                  │
+│              1 Local (Ollama / LM Studio / OpenAI-compatible)  │
+│              2 Gemini (free tier)  3 Claude (paid, opt-in)     │
 │ data/        Adapters: Massive, Finnhub, FRED, EDGAR, AlphaV   │
 │              cache (SQLite), rate limiter, dedupe, retry       │
 │ indicators/  deterministic SMA/EMA/RSI/MACD/BB/ATR/ADX/Stoch/  │
@@ -92,6 +96,23 @@ sees an API key. Logs pass through a redactor.
   drag-select, Esc cancels, Enter/mouse-up confirms. Selection maps logical→physical px per monitor scale.
 - Other ingestion: Ctrl+V / Paste button (clipboard image), drag-and-drop, file picker.
 - Optional always-on-top compact window; optional tray icon.
+
+### 5.1b AI provider chain (no-cost default)
+- **Order:** Local → Gemini free tier → Claude. On timeout/unreachable/invalid output the
+  next provider is tried; the report shows which provider produced it.
+- **Local endpoints:** any Ollama or LM Studio URL, including another machine on the home
+  network. GPU-less laptops and the Mac can point at the 5090 desktop
+  (e.g. `http://desktop:11434`), so every machine gets the strongest local model for free.
+- **Presets** (model names are settings; exact tags verified at implementation time):
+  - 24 GB+ (RTX 5090): largest Qwen vision model that fits (~27–32B class), via LM Studio or Ollama.
+  - 12 GB (RTX 4080 mobile) and 16 GB Mac mini M4: ~8B Qwen vision model.
+  - No GPU: use the desktop over the network, else Gemini.
+- **Privacy:** Gemini free tier may use inputs to improve Google's products — shown in the
+  cloud-mode notice; a "never send images to cloud" switch stops the chain at Local.
+- **Claude:** used only if the spend cap is above $0; otherwise the app asks before using it.
+- Local models are weaker at subtle patterns; mitigated because the AI only reports
+  observations, scoring is deterministic, and low-clarity output becomes Insufficient Data.
+  Pattern-clarity thresholds are tuned per provider on the benchmark set.
 
 ### 5.2 Analysis pipeline (per screenshot)
 1. **Preflight (local):** size, blur estimate (variance of Laplacian), contrast → `image_quality` score.
@@ -185,16 +206,19 @@ No telemetry. Read-only APIs only.
 - Performance: installer size, idle RAM, cold start, capture-to-overlay latency, measured on David's PC.
 
 ## 11. Phases
-1. **MVP:** capture (all ingestion paths), Anthropic + OpenAI-compatible providers, extraction,
+1. **MVP:** capture (all ingestion paths), provider chain (Ollama/LM Studio/OpenAI-compatible,
+   Gemini, Anthropic), extraction,
    scoring, templated + LLM summary, annotation, settings/keyring, history, disclaimer, tests.
 2. **Verified data:** Massive bars + Rust indicators + multi-timeframe (daily/weekly).
 3. **Context:** macro panel + regime, ticker panel, news analysis, composite, catalysts.
-4. **Extras:** export PDF/MD/TXT, copy, weights editor, compare, cost tracking UI, Gemini adapter, tray.
+4. **Extras:** export PDF/MD/TXT, copy, weights editor, compare, cost tracking UI, tray.
 
 ## 12. Decided by David
 - Personal use first; commercial rebuild later.
 - Option B stack (Tauri + Svelte + Rust).
 - Free data providers acceptable.
+- AI order: own GPU first, Gemini free tier as backup, Claude as last resort.
+- Windows and Mac (Mac mini M4) both matter; GitHub Actions builds both.
 
 - Builds via **GitHub Actions** in a private repo (proposed name `MeDavid16/ChartLens`): every push
   builds the Windows installer (NSIS .exe + portable .exe) and a macOS .dmg as downloadable artifacts;
@@ -203,8 +227,9 @@ No telemetry. Read-only APIs only.
   intraday relies on values visible on the chart (labelled Visible/Estimated) and says so in Limitations.
 
 ## 13. Builder's calls (Claude's, correctable)
-- Default vision provider: Anthropic Claude (David already has a key from SnapTranslate); model name is a setting, not hardcoded.
-- Default hotkey `Ctrl+Shift+C`; default daily spend cap $2.00, warning at 80%.
+- Claude used automatically only when spend cap > $0; else the app asks first.
+- GPU-less machines default to the desktop's local model over the home network.
+- Default hotkey `Ctrl+Shift+C` (Cmd+Shift+C on Mac); default daily spend cap $0.
 - Insufficient-Data threshold: supported weight < 40% or trend unsupported.
 - Unsigned builds (Windows SmartScreen will warn on first run; acceptable for personal use).
 - Benchmarks are measured on David's PC with a bundled `--bench` command; CI reports only installer size.
