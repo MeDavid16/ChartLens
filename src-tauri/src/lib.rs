@@ -38,6 +38,9 @@ pub fn run() {
             state::log(&dir, "started");
             Ok(())
         })
+        .on_page_load(|w, payload| {
+            if w.label() == "main" && matches!(payload.event(), tauri::webview::PageLoadEvent::Finished) { bench::on_ready(w.app_handle()); }
+        })
         .invoke_handler(tauri::generate_handler![
             commands::start_capture, commands::overlay_image, commands::finish_capture, commands::cancel_capture,
             commands::analyze, commands::get_settings, commands::save_settings_cmd, commands::get_presets,
