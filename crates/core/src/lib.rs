@@ -10,3 +10,5 @@ pub mod report;
 pub mod ai;
 pub mod redact;
 pub mod secrets;
+pub mod settings;
+pub mod store;
