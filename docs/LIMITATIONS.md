@@ -14,7 +14,7 @@
 ## Verification status
 - Engine and UI logic are covered by automated tests (Linux CI).
 - Not yet verified on real hardware: hotkey capture on each monitor (including scaled monitors), clipboard paste of real screenshots, Ollama on the RTX 5090, desktop-over-network, the Gemini fallback, and the macOS Screen Recording prompt. These are on the hand-test checklist.
-- Benchmarks: not yet measured. Run `--bench` on each machine and record results here.
+- Installer size is measured by CI (well under the 30 MB target). Startup time and idle memory are not yet measured: run `--bench` on each machine and record the results here.
 
 ## Builds
 - Unsigned: Windows SmartScreen and macOS Gatekeeper warn on first run (see INSTALL.md).
@@ -23,4 +23,5 @@
 ## Measured benchmarks
 | Machine | Startup to window | Idle memory (app) | Capture time | Installer size |
 |---|---|---|---|---|
-| _not yet measured_ | | | | |
+| GitHub CI build (2026-12-09) | — | — | — | Windows download 6.4 MB (installer + portable .exe, zipped); macOS .dmg download 3.6 MB |
+| _David's machines: run `--bench`_ | | | | |
