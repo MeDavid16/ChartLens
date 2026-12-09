@@ -15,7 +15,7 @@ pub trait SpendLedger: Send + Sync {
 pub struct ChainPolicy {
     pub local_only: bool,
     pub daily_cap_usd: f64,
-    /// One-off allowance the user approved for this request on top of the cap.
+    /// One-off amount the user approved for this request, on top of whatever room is left under the cap.
     pub extra_allowance_usd: f64,
 }
 
@@ -56,7 +56,9 @@ async fn run(providers: &[Box<dyn AiProvider>], policy: &ChainPolicy, ledger: &d
         if !c.enabled || (policy.local_only && c.is_cloud()) { continue; }
         if c.paid {
             let est = (EST_INPUT_TOKENS * c.usd_per_mtok_in + EST_OUTPUT_TOKENS * c.usd_per_mtok_out) / 1e6;
-            if ledger.spent_today() + est > policy.daily_cap_usd + policy.extra_allowance_usd + 1e-12 {
+            // Room left under the daily cap, plus any one-off amount approved for this request.
+            let room = (policy.daily_cap_usd - ledger.spent_today()).max(0.0) + policy.extra_allowance_usd;
+            if est > room + 1e-12 {
                 consent.get_or_insert((c.label.clone(), est));
                 continue;
             }
@@ -163,6 +165,17 @@ mod tests {
         assert_eq!(ccalls.load(Ordering::SeqCst), 1);
         assert!((ledger.spent_today() - 3.0).abs() < 1e-9);
         assert!((out.cost_usd - 3.0).abs() < 1e-9);
+    }
+
+    #[tokio::test]
+    async fn consent_still_works_after_earlier_paid_spend_today() {
+        let (c, ccalls) = mock(ProviderKind::Anthropic, "Claude", true, Ok("{}"));
+        let ledger = Ledger::default();
+        ledger.record("Claude", 0.03); // an earlier approved call today
+        let mut p = policy(false, 0.0);
+        p.extra_allowance_usd = 0.0345 * 1.5;
+        run_vision(&[c], &p, &ledger, "s", "u", &[], OK).await.unwrap();
+        assert_eq!(ccalls.load(Ordering::SeqCst), 1);
     }
 
     #[tokio::test]

@@ -5,6 +5,7 @@ use chartlens_core::store::Store;
 use image::RgbaImage;
 use std::io::Write;
 use std::path::PathBuf;
+use std::sync::atomic::AtomicBool;
 use std::sync::Mutex;
 
 pub struct AppState {
@@ -14,6 +15,8 @@ pub struct AppState {
     pub secrets: crate::keyring_store::KeyringSecrets,
     /// Monitors frozen at the moment the capture hotkey was pressed.
     pub frozen: Mutex<Vec<(MonitorGeom, RgbaImage)>>,
+    /// True from the hotkey press until the capture is finished or cancelled.
+    pub capturing: AtomicBool,
 }
 
 pub fn log(dir: &std::path::Path, msg: &str) {

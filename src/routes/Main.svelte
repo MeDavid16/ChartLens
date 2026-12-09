@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { api, errorOf, onImageReady, onProgress, readFileAsDataUrl } from "../lib/api";
+  import { api, errorOf, onProgress, readFileAsDataUrl } from "../lib/api";
   import type { AnalyzeResult, Mode, Settings, Stage } from "../lib/types";
   import ChartView from "../components/ChartView.svelte";
   import ScoreRuler from "../components/ScoreRuler.svelte";
@@ -11,8 +11,9 @@
   import Disclaimer from "../components/Disclaimer.svelte";
   import { formatPrice } from "../lib/format";
 
-  let { settings, disclaimer, caption, result = $bindable(), onopen }:
-    { settings: Settings; disclaimer: string; caption: string; result: AnalyzeResult | null; onopen: (v: "settings" | "history" | "compact") => void } = $props();
+  let { settings, disclaimer, caption, result = $bindable(), incoming, onopen }:
+    { settings: Settings; disclaimer: string; caption: string; result: AnalyzeResult | null;
+      incoming: { image: string; n: number } | null; onopen: (v: "settings" | "history" | "compact") => void } = $props();
 
   // svelte-ignore state_referenced_locally
   let image: string | null = $state(result?.image ?? null);
@@ -54,8 +55,12 @@
     setImage(await readFileAsDataUrl(f));
   }
 
+  // Captures arrive at the App level (so the hotkey works from any view) and are handed in here.
+  let seen = 0;
+  $effect(() => { if (incoming && incoming.n !== seen) { seen = incoming.n; setImage(incoming.image); } });
+
   onMount(() => {
-    const offs = [onImageReady((d) => setImage(d)), onProgress((s) => (stage = s))];
+    const offs = [onProgress((s) => (stage = s))];
     const onPaste = (e: ClipboardEvent) => {
       if ((e.target as HTMLElement)?.tagName === "INPUT") return;
       const f = [...(e.clipboardData?.files ?? [])].find((x) => x.type.startsWith("image/"));

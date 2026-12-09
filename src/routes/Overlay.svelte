@@ -12,6 +12,8 @@
   let dpr = $state(window.devicePixelRatio || 1);
 
   onMount(() => {
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
     api.overlayImage(index).then((s) => (src = s)).catch(() => api.cancelCapture());
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") api.cancelCapture(); };
     window.addEventListener("keydown", key);
@@ -37,7 +39,6 @@
 </div>
 
 <style>
-  :global(html), :global(body) { background: transparent !important; overflow: hidden; }
   .ov { position: fixed; inset: 0; cursor: crosshair; user-select: none; }
   img { position: absolute; inset: 0; width: 100%; height: 100%; }
   svg { position: absolute; inset: 0; }

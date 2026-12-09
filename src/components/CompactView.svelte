@@ -2,10 +2,12 @@
   import { classificationStyle } from "../lib/format";
   import { api } from "../lib/api";
   import type { Report } from "../lib/types";
-  let { report, onexpand }: { report: Report | null; onexpand: () => void } = $props();
+  let { report, busy, error, onexpand }: { report: Report | null; busy: boolean; error: string; onexpand: () => void } = $props();
   let st = $derived(report ? classificationStyle(report.score.classification) : null);
 </script>
 <div class="compact">
+  {#if busy}<p class="muted" role="status">Analysing…</p>{/if}
+  {#if error}<p class="tone-bear" role="alert">{error}</p>{/if}
   {#if report && st}
     <div class="top tone-{st.tone}"><span aria-hidden="true">{st.icon}</span><strong>{st.label}</strong>{#if report.score.score !== null}<span class="num">{report.score.score}</span>{/if}</div>
     <div class="muted">{report.ticker?.value ?? "Ticker unknown"} · {report.confidence.level} confidence</div>

@@ -35,7 +35,7 @@ pub async fn analyze(req: AnalyzeRequest, providers: &[Box<dyn AiProvider>], pol
 
     progress(Stage::Reading);
     let out = run_vision(providers, policy, ledger, prompts::EXTRACTION_SYSTEM, &prompts::extraction_user(ticker), &img.png,
-                         |t| parse_extraction(t).is_ok()).await?;
+                         |t| parse_extraction(t).map(|(e, _)| crate::parse::is_useful(&e)).unwrap_or(false)).await?;
     let (mut ex, mut notes) = parse_extraction(&out.reply.text).expect("validated by the chain");
     notes.extend(out.attempts.iter().map(|(l, e)| format!("{l} was skipped: {e}.")));
     if let Some(t) = ticker {
@@ -140,6 +140,14 @@ mod tests {
         let (r, _) = analyze(req(Mode::Quick), &[a, b], &policy(), &Ledger::default(), |_| {}).await.unwrap();
         assert_eq!(r.provider, "Gemini");
         assert!(r.integrity_notes.iter().any(|n| n.contains("Ollama")));
+    }
+
+    #[tokio::test]
+    async fn empty_json_reply_falls_through_to_next_provider() {
+        let (a, _) = mock("Ollama", "{}", "{}");
+        let (b, _) = mock("Gemini", &up_json(), "{}");
+        let (r, _) = analyze(req(Mode::Quick), &[a, b], &policy(), &Ledger::default(), |_| {}).await.unwrap();
+        assert_eq!(r.provider, "Gemini");
     }
 
     #[tokio::test]

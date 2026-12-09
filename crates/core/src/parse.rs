@@ -39,10 +39,20 @@ fn trailing_commas() -> &'static Regex {
     RE.get_or_init(|| Regex::new(r",(\s*[}\]])").unwrap())
 }
 
-/// First balanced `{…}` (string-aware) that parses as a JSON object.
+/// True when the extraction holds at least one chart observation the scorer can use.
+/// A reply like `{}` or `{"error": "..."}` parses but is not a reading of the chart.
+pub fn is_useful(ex: &Extraction) -> bool {
+    !ex.swings.is_empty() || ex.trend.is_some() || !ex.levels.is_empty() || ex.indicators.iter().any(|i| i.value.is_some() || i.state.is_some())
+}
+
+/// First balanced top-level `{…}` (string-aware) that parses as a JSON object.
+/// If a balanced object fails to parse, its inner objects are skipped too, so a
+/// nested value such as `price_shown` is never mistaken for the whole reply.
 fn find_json_object(text: &str) -> Option<Map<String, Value>> {
     let bytes = text.as_bytes();
+    let mut skip_to = 0usize;
     for (start, _) in text.match_indices('{') {
+        if start < skip_to { continue; }
         let (mut depth, mut in_str, mut esc) = (0i32, false, false);
         for (i, &b) in bytes.iter().enumerate().skip(start) {
             if in_str {
@@ -57,6 +67,7 @@ fn find_json_object(text: &str) -> Option<Map<String, Value>> {
                     if depth == 0 {
                         let cleaned = trailing_commas().replace_all(&text[start..=i], "$1");
                         if let Ok(Value::Object(m)) = serde_json::from_str::<Value>(&cleaned) { return Some(m); }
+                        skip_to = i + 1;
                         break;
                     }
                 }
@@ -168,6 +179,11 @@ fn sanitise(ex: &mut Extraction, notes: &mut Vec<String>) {
     ex.indicators.retain(|i| !i.name.trim().is_empty());
     for i in ex.indicators.iter_mut() {
         let up = i.name.to_uppercase();
+        // Only numbers printed on the chart are kept; a model's own estimate of an indicator is a fabricated number.
+        if i.value.is_some() && i.provenance != crate::model::Provenance::Visible {
+            notes.push(format!("{} value was not printed on the chart and was discarded.", i.name));
+            i.value = None;
+        }
         if let Some(v) = i.value {
             let bounded = BOUNDED.iter().any(|b| up.contains(b));
             if !v.is_finite() || (bounded && !(0.0..=100.0).contains(&v)) {
@@ -242,11 +258,37 @@ mod tests {
     }
 
     #[test]
+    fn indicator_values_must_be_printed_on_the_chart() {
+        let reply = r#"{"indicators":[{"name":"RSI","value":62,"provenance":"estimated"},
+                                      {"name":"MACD","value":1.2},
+                                      {"name":"Stochastic","value":80,"provenance":"visible"}]}"#;
+        let (ex, notes) = parse_extraction(reply).unwrap();
+        assert_eq!(ex.indicators[0].value, None);
+        assert_eq!(ex.indicators[1].value, None);
+        assert_eq!(ex.indicators[2].value, Some(80.0));
+        assert!(notes.iter().any(|n| n.contains("RSI") && n.contains("not printed")), "{notes:?}");
+    }
+
+    #[test]
     fn negative_prices_dropped() {
         let reply = r#"{"levels":[{"support":true,"y":0.5,"price":-3}],"axis_labels":[{"value":"abc","y":0.2},{"value":100,"y":0.5}]}"#;
         let (ex, _) = parse_extraction(reply).unwrap();
         assert_eq!(ex.levels[0].price, None);
         assert_eq!(ex.axis_labels.len(), 1);
+    }
+
+    #[test]
+    fn nested_object_not_taken_as_root() {
+        let reply = r#"{'trend': 'up', "price_shown": {"value": 5, "provenance": "visible"}}"#;
+        assert_eq!(parse_extraction(reply).unwrap_err(), ParseError::NoJson);
+    }
+
+    #[test]
+    fn empty_or_unrelated_object_is_not_useful() {
+        assert!(!is_useful(&parse_extraction("{}").unwrap().0));
+        assert!(!is_useful(&parse_extraction(r#"{"error":"cannot see a chart"}"#).unwrap().0));
+        assert!(is_useful(&parse_extraction(MIN).unwrap().0));
+        assert!(is_useful(&parse_extraction(r#"{"levels":[{"support":true,"y":0.5}]}"#).unwrap().0));
     }
 
     #[test]

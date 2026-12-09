@@ -56,13 +56,15 @@ fn measure(g: &GrayImage) -> ImageQuality {
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
 pub struct MonitorGeom { pub x: i32, pub y: i32, pub width: u32, pub height: u32, pub scale: f64 }
 
-/// Map a selection made in the overlay (CSS px, relative to that monitor's
-/// window) to a crop rectangle in that monitor's captured image.
-pub fn selection_to_physical(m: &MonitorGeom, css_x: f64, css_y: f64, css_w: f64, css_h: f64) -> (u32, u32, u32, u32) {
-    let clampx = |v: f64| (v * m.scale).round().clamp(0.0, m.width as f64) as u32;
-    let clampy = |v: f64| (v * m.scale).round().clamp(0.0, m.height as f64) as u32;
-    let (x0, x1) = (clampx(css_x), clampx(css_x + css_w));
-    let (y0, y1) = (clampy(css_y), clampy(css_y + css_h));
+/// Map a selection made in the overlay (CSS px, relative to that monitor's window)
+/// to a crop rectangle in that monitor's captured image. `scale` converts CSS px to
+/// image pixels; the clamp uses the image's real size, because on macOS the monitor
+/// geometry is in points while the captured image is in pixels.
+pub fn selection_to_image(m: &MonitorGeom, img: (u32, u32), css_x: f64, css_y: f64, css_w: f64, css_h: f64) -> (u32, u32, u32, u32) {
+    let cx = |v: f64| (v * m.scale).round().clamp(0.0, img.0 as f64) as u32;
+    let cy = |v: f64| (v * m.scale).round().clamp(0.0, img.1 as f64) as u32;
+    let (x0, x1) = (cx(css_x), cx(css_x + css_w));
+    let (y0, y1) = (cy(css_y), cy(css_y + css_h));
     (x0, y0, x1 - x0, y1 - y0)
 }
 
@@ -113,14 +115,21 @@ mod tests {
     #[test]
     fn selection_mixed_dpi_negative_origin() {
         let m = MonitorGeom { x: -2880, y: 0, width: 2880, height: 1620, scale: 1.5 };
-        assert_eq!(selection_to_physical(&m, 100.0, 200.0, 400.0, 300.0), (150, 300, 600, 450));
+        assert_eq!(selection_to_image(&m, (2880, 1620), 100.0, 200.0, 400.0, 300.0), (150, 300, 600, 450));
+    }
+
+    #[test]
+    fn retina_image_larger_than_point_geometry() {
+        // macOS: geometry is in points (1512×982), the captured image is 2× in pixels.
+        let m = MonitorGeom { x: 0, y: 0, width: 1512, height: 982, scale: 2.0 };
+        assert_eq!(selection_to_image(&m, (3024, 1964), 1000.0, 500.0, 400.0, 300.0), (2000, 1000, 800, 600));
     }
 
     #[test]
     fn selection_clamped_to_monitor() {
         let m = MonitorGeom { x: 0, y: 0, width: 1920, height: 1080, scale: 1.0 };
-        assert_eq!(selection_to_physical(&m, 1800.0, 1000.0, 500.0, 500.0), (1800, 1000, 120, 80));
-        assert_eq!(selection_to_physical(&m, -50.0, -10.0, 100.0, 100.0), (0, 0, 50, 90));
+        assert_eq!(selection_to_image(&m, (1920, 1080), 1800.0, 1000.0, 500.0, 500.0), (1800, 1000, 120, 80));
+        assert_eq!(selection_to_image(&m, (1920, 1080), -50.0, -10.0, 100.0, 100.0), (0, 0, 50, 90));
     }
 
     #[test]

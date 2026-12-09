@@ -1,7 +1,8 @@
 //! Snipping-tool style capture: freeze every monitor, show one overlay window per
 //! monitor, crop the boxed region, hand it to the main window.
 use crate::state::{log, AppState};
-use chartlens_core::imaging::{crop, selection_to_physical, MonitorGeom};
+use std::sync::atomic::Ordering;
+use chartlens_core::imaging::{crop, selection_to_image, MonitorGeom};
 use image::{codecs::png::{CompressionType, FilterType, PngEncoder}, ImageEncoder, RgbaImage};
 use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindowBuilder};
 
@@ -33,24 +34,43 @@ fn grab_all() -> Result<Vec<(MonitorGeom, RgbaImage)>, String> {
     Ok(out)
 }
 
+/// xcap reports physical pixels on Windows but points (logical) on macOS.
+fn place(w: &tauri::WebviewWindow, g: &MonitorGeom) {
+    if cfg!(target_os = "macos") {
+        let _ = w.set_position(tauri::LogicalPosition::new(g.x as f64, g.y as f64));
+        let _ = w.set_size(tauri::LogicalSize::new(g.width as f64, g.height as f64));
+    } else {
+        let _ = w.set_position(PhysicalPosition::new(g.x, g.y));
+        let _ = w.set_size(PhysicalSize::new(g.width, g.height));
+    }
+}
+
 pub async fn start(app: AppHandle) -> Result<(), String> {
     let state = app.state::<AppState>();
-    if !state.frozen.lock().unwrap().is_empty() { return Ok(()); } // capture already open
+    // Claim the capture before any await so a double press cannot start two.
+    if state.capturing.swap(true, Ordering::SeqCst) { return Ok(()); }
+    let res = open_overlays(&app).await;
+    if let Err(e) = &res {
+        log(&state.dir, e);
+        close_overlays(&app);
+        show_main(&app);
+    }
+    res
+}
+
+async fn open_overlays(app: &AppHandle) -> Result<(), String> {
+    let state = app.state::<AppState>();
     if let Some(main) = app.get_webview_window("main") { let _ = main.hide(); }
     tokio::time::sleep(std::time::Duration::from_millis(180)).await; // let the window disappear
-    let grabbed = match tokio::task::spawn_blocking(grab_all).await.map_err(|e| e.to_string())? {
-        Ok(g) => g,
-        Err(e) => { show_main(&app); log(&state.dir, &e); return Err(e); }
-    };
+    let grabbed = tokio::task::spawn_blocking(grab_all).await.map_err(|e| e.to_string())??;
     let geoms: Vec<MonitorGeom> = grabbed.iter().map(|(g, _)| *g).collect();
     *state.frozen.lock().unwrap() = grabbed;
     for (i, g) in geoms.iter().enumerate() {
-        let w = WebviewWindowBuilder::new(&app, format!("overlay-{i}"), WebviewUrl::App(format!("index.html#/overlay?i={i}").into()))
+        let w = WebviewWindowBuilder::new(app, format!("overlay-{i}"), WebviewUrl::App(format!("index.html#/overlay?i={i}").into()))
             .title("ChartLens capture").decorations(false).always_on_top(true).skip_taskbar(true)
             .resizable(false).shadow(false).visible(false).focused(true)
             .build().map_err(|e| e.to_string())?;
-        let _ = w.set_position(PhysicalPosition::new(g.x, g.y));
-        let _ = w.set_size(PhysicalSize::new(g.width, g.height));
+        place(&w, g);
         let _ = w.show();
         if i == 0 { let _ = w.set_focus(); }
     }
@@ -66,7 +86,9 @@ pub fn overlay_image(app: &AppHandle, i: usize) -> Result<String, String> {
 
 fn close_overlays(app: &AppHandle) {
     for (label, w) in app.webview_windows() { if label.starts_with("overlay-") { let _ = w.close(); } }
-    app.state::<AppState>().frozen.lock().unwrap().clear();
+    let state = app.state::<AppState>();
+    state.frozen.lock().unwrap().clear();
+    state.capturing.store(false, Ordering::SeqCst);
 }
 
 pub fn show_main(app: &AppHandle) {
@@ -80,7 +102,7 @@ pub fn finish(app: &AppHandle, i: usize, x: f64, y: f64, w: f64, h: f64) -> Resu
         let (geom, img) = frozen.get(i).ok_or("Capture is no longer open.")?;
         // The overlay's CSS pixels map to physical pixels by the window's scale factor.
         let scale = app.get_webview_window(&format!("overlay-{i}")).and_then(|w| w.scale_factor().ok()).unwrap_or(geom.scale);
-        let rect = selection_to_physical(&MonitorGeom { scale, ..*geom }, x, y, w, h);
+        let rect = selection_to_image(&MonitorGeom { scale, ..*geom }, (img.width(), img.height()), x, y, w, h);
         png_fast(&crop(img, rect))
     };
     close_overlays(app);

@@ -71,9 +71,16 @@ pub fn get_settings(st: State<'_, AppState>) -> Settings { st.settings.lock().un
 
 #[tauri::command]
 pub fn save_settings_cmd(app: AppHandle, st: State<'_, AppState>, settings: Settings) -> Res<()> {
+    // Register a changed hotkey first; if it is refused, keep the old one working and save nothing.
+    let old_hotkey = st.settings.lock().unwrap().hotkey.clone();
+    if old_hotkey != settings.hotkey {
+        if let Err(e) = crate::register_hotkey(&app, &settings.hotkey) {
+            let _ = crate::register_hotkey(&app, &old_hotkey);
+            return Err(e.into());
+        }
+    }
     save_settings(&st.dir, &settings).map_err(|e| e.to_string())?;
-    let old = std::mem::replace(&mut *st.settings.lock().unwrap(), settings.clone());
-    if old.hotkey != settings.hotkey { crate::register_hotkey(&app, &settings.hotkey).map_err(CmdError::from)?; }
+    *st.settings.lock().unwrap() = settings;
     Ok(())
 }
 

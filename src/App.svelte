@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { api } from "./lib/api";
+  import { api, errorOf, onImageReady } from "./lib/api";
   import type { AnalyzeResult, Settings as S } from "./lib/types";
   import Main from "./routes/Main.svelte";
   import Overlay from "./routes/Overlay.svelte";
@@ -18,11 +18,32 @@
   let view: "main" | "settings" | "history" | "compact" = $state("main");
   let result: AnalyzeResult | null = $state(null);
   let loaded = $state(0); // bumped when a history item is opened, to reset the main view
+  let incoming: { image: string; n: number } | null = $state(null);
+  let compactBusy = $state(false);
+  let compactError = $state("");
 
-  onMount(async () => {
+  onMount(() => {
     if (overlayIndex !== null) return;
-    [settings, [disclaimer, caption]] = await Promise.all([api.getSettings(), api.disclaimer()]);
+    Promise.all([api.getSettings(), api.disclaimer()]).then(([s, [d, c]]) => { settings = s; disclaimer = d; caption = c; });
+    // Listen here, not in Main, so a capture started from any view is never lost.
+    const off = onImageReady(onCapture);
+    return () => { off.then((f) => f()); };
   });
+
+  async function onCapture(image: string) {
+    if (view === "compact" && settings) {
+      compactBusy = true; compactError = "";
+      try { result = await api.analyze(image, settings.mode, null); }
+      catch (e) {
+        const err = errorOf(e);
+        if (err.kind === "needs_consent") { await expand(); incoming = { image, n: (incoming?.n ?? 0) + 1 }; }
+        else compactError = err.message;
+      } finally { compactBusy = false; }
+      return;
+    }
+    view = "main";
+    incoming = { image, n: (incoming?.n ?? 0) + 1 };
+  }
   $effect(() => { document.documentElement.dataset.theme = settings?.theme ?? "dark"; });
 
   async function open(v: "settings" | "history" | "compact") {
@@ -45,12 +66,12 @@
   {:else if view === "settings"}
     <Settings {settings} {disclaimer} onclose={(s) => { settings = s; view = "main"; }} />
   {:else if view === "history"}
-    <History onopen={(r) => { result = r; loaded++; view = "main"; }} onclose={() => (view = "main")} />
+    <History onopen={(r) => { result = r; incoming = null; loaded++; view = "main"; }} onclose={() => (view = "main")} />
   {:else if view === "compact"}
-    <CompactView report={result?.report ?? null} onexpand={expand} />
+    <CompactView report={result?.report ?? null} busy={compactBusy} error={compactError} onexpand={expand} />
   {:else}
     {#key loaded}
-      <Main {settings} {disclaimer} {caption} bind:result onopen={open} />
+      <Main {settings} {disclaimer} {caption} bind:result {incoming} onopen={open} />
     {/key}
   {/if}
 {/if}

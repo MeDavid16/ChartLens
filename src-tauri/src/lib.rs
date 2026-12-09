@@ -33,7 +33,7 @@ pub fn run() {
             let settings = load_settings(&dir);
             let store = Store::open(&dir.join("chartlens.db")).map_err(std::io::Error::other)?;
             let hotkey = settings.hotkey.clone();
-            app.manage(AppState { dir: dir.clone(), settings: Mutex::new(settings), store, secrets: keyring_store::KeyringSecrets, frozen: Mutex::new(Vec::new()) });
+            app.manage(AppState { dir: dir.clone(), settings: Mutex::new(settings), store, secrets: keyring_store::KeyringSecrets, frozen: Mutex::new(Vec::new()), capturing: Default::default() });
             if let Err(e) = register_hotkey(app.handle(), &hotkey) { state::log(&dir, &e); }
             state::log(&dir, "started");
             Ok(())
