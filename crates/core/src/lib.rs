@@ -9,3 +9,4 @@ pub mod narrative;
 pub mod report;
 pub mod ai;
 pub mod redact;
+pub mod secrets;
