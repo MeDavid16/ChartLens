@@ -2,3 +2,4 @@
 pub mod model;
 pub mod parse;
 pub mod imaging;
+pub mod axis;
