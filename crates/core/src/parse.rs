@@ -29,6 +29,11 @@ pub fn parse_extraction(reply: &str) -> Result<(Extraction, Vec<String>), ParseE
     Ok((ex, notes))
 }
 
+/// First JSON object in `text` that deserializes as `T` (prose and trailing commas tolerated).
+pub fn find_object<T: serde::de::DeserializeOwned>(text: &str) -> Option<T> {
+    find_json_object(text).and_then(|m| serde_json::from_value(Value::Object(m)).ok())
+}
+
 fn trailing_commas() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
     RE.get_or_init(|| Regex::new(r",(\s*[}\]])").unwrap())
