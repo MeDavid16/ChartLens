@@ -63,7 +63,7 @@ fn horizon(tf: Option<&Timeframe>) -> &'static str {
     }
 }
 
-fn cat<'a>(s: &'a ScoreResult, c: Category) -> &'a crate::scoring::CategoryScore {
+fn cat(s: &ScoreResult, c: Category) -> &crate::scoring::CategoryScore {
     s.categories.iter().find(|x| x.category == c).expect("every category is scored")
 }
 

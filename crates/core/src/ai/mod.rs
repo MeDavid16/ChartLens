@@ -87,7 +87,7 @@ pub(crate) fn b64(png: &[u8]) -> String {
 /// Send, map transport and status errors, return JSON.
 pub(crate) async fn post_json(rb: reqwest::RequestBuilder, body: &serde_json::Value) -> Result<serde_json::Value, AiError> {
     let resp = rb.json(body).send().await.map_err(|e| {
-        if e.is_timeout() { AiError::Timeout } else if e.is_connect() { AiError::Unreachable(crate::redact::redact(&e.to_string())) } else { AiError::Unreachable(crate::redact::redact(&e.to_string())) }
+        if e.is_timeout() { AiError::Timeout } else { AiError::Unreachable(crate::redact::redact(&e.to_string())) }
     })?;
     let status = resp.status().as_u16();
     let text = resp.text().await.map_err(|e| if e.is_timeout() { AiError::Timeout } else { AiError::BadResponse(e.to_string()) })?;
