@@ -4,3 +4,6 @@ pub mod parse;
 pub mod imaging;
 pub mod axis;
 pub mod scoring;
+pub mod disclaimer;
+pub mod narrative;
+pub mod report;
